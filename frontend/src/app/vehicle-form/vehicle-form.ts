@@ -11,6 +11,7 @@ import { FeatureService } from '../services/featureservices';
 import { VehicleService } from '../services/vehicleservices';
 import { Feature, Make, Vehicle, VehicleModel } from '../models/model';
 import { ToastrService } from 'ngx-toastr';
+import { NotificationService } from '../services/notifiservice';
 
 @Component({
   selector: 'app-vehicle-form',
@@ -27,6 +28,7 @@ export class VehicleForm implements OnInit {
   private readonly featureService = inject(FeatureService);
   private readonly vehicleService = inject(VehicleService);
   private readonly toastr = inject(ToastrService);
+  private readonly notify = inject(NotificationService);
 
   vehicle = input<Vehicle | null>(null);
   saved = output<void>();
@@ -130,7 +132,13 @@ export class VehicleForm implements OnInit {
     this.models.set(models);
     this.selectedFeatures.set(v.features.map((f) => f.id));
 
+    const matchedMake = this.makes().find(
+      (m) => m.name.toLowerCase() === v.make.name.trim().toLowerCase()
+    );
+    const resolvedCode = v.code ?? matchedMake?.code ?? '';
+
     this.form.patchValue({
+      code: resolvedCode,
       makeName: v.make.name,
       modelName: v.model.name,
       contact: {
@@ -140,7 +148,6 @@ export class VehicleForm implements OnInit {
       },
     }, { emitEvent: false });
   }
-
   toggleFeature(id: number, checked: boolean) {
     this.selectedFeatures.update((ids) =>
       checked ? (ids.includes(id) ? ids : [...ids, id]) : ids.filter((x) => x !== id)
@@ -174,7 +181,7 @@ export class VehicleForm implements OnInit {
       features: this.selectedFeatures(),
     };
 
-    const apiCall = currentVehicle
+   const apiCall = currentVehicle
       ? this.vehicleService.update(currentVehicle.id, requestBody)
       : this.vehicleService.create(requestBody);
 
@@ -183,65 +190,12 @@ export class VehicleForm implements OnInit {
     apiCall.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         const action = currentVehicle ? 'updated' : 'created';
-        this.toastr.success(`Vehicle ${action} successfully!`, 'Success', {
-          timeOut: 5000,
-          closeButton: true,
-          progressBar: true,
-          positionClass: 'toast-top-right',
-        });
+        this.notify.success(`Vehicle ${action} successfully!`);
         this.saved.emit();
       },
-      error: (err: HttpErrorResponse) => this.handleError(err),
+      error: (err: HttpErrorResponse) => {
+        this.notify.handleHttpError(err, (map) => this.serverErrors.set(map));
+      },
     });
+  } 
   }
-
-  private handleError(err: HttpErrorResponse) {
-    if (err.status === 0) {
-      this.toastr.error('Unable to connect to the server. Please check your network.', 'Connection Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-      return;
-    }
-
-    if (err.status === 400 && err.error?.errors) {
-      const errorMap: Record<string, string> = {};
-      let codeErrorMessage = '';
-
-      for (const [key, messages] of Object.entries(err.error.errors as Record<string, string[]>)) {
-        errorMap[key] = messages[0];
-
-        if (
-          (key.toLowerCase() === 'code' ||
-            key.toLowerCase() === 'modelname' ||
-            key.toLowerCase() === 'modelid') &&
-          messages.length > 0
-        ) {
-          codeErrorMessage = messages[0];
-        }
-      }
-
-      this.serverErrors.set(errorMap);
-
-      const toastMessage = codeErrorMessage || 'Please fix the validation errors in the form.';
-      this.toastr.error(toastMessage, 'Validation Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-
-      return;
-    }
-
-    const generalMessage = err.error?.message || 'An unexpected error occurred!';
-    this.toastr.error(generalMessage, `Error (${err.status})`, {
-      timeOut: 5000,
-      closeButton: true,
-      progressBar: true,
-      positionClass: 'toast-top-right',
-    });
-  }
-}

@@ -7,6 +7,7 @@ import { Make } from '../models/model';
 import { ToastrService } from 'ngx-toastr';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { NotificationService } from '../services/notifiservice';
 
 
 @Component({
@@ -21,6 +22,7 @@ export class AddMakes implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly makeService = inject(MakeService);
   private readonly toastr = inject(ToastrService);
+  private readonly notify = inject(NotificationService)
   
   make = input<Make | null>(null);
   saved = output<void>();
@@ -77,53 +79,14 @@ export class AddMakes implements OnInit {
     apiCall.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         const action = currentMake ? 'updated' : 'created';
-        this.toastr.success(`Make ${action} successfully!`, 'Success', {
-          timeOut: 5000,
-          closeButton: true,
-          progressBar: true,
-          positionClass: 'toast-top-right',
-        });
+        this.toastr.success(`Make ${action} successfully!`, 'Success');
         this.saved.emit();
       },
-      error: (err: HttpErrorResponse) => this.handleError(err),
+      error: (err: HttpErrorResponse) => this.notify.handleHttpError(err, (map) => this.serverErrors.set(map))
     });
   }
+}
 
-
-  private handleError(err: HttpErrorResponse) {
-    if (err.status === 0) {
-      this.toastr.error('Unable to connect to the server. Please check your network.', 'Connection Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-      return;
-    }
-
-    if (err.status === 400 && err.error?.errors) {
-      const errorMap: Record<string, string> = {};
-      for (const [key, messages] of Object.entries(err.error.errors as Record<string, string[]>)) {
-        errorMap[key] = messages[0];
-      }
-      this.serverErrors.set(errorMap);
-      this.toastr.error('Please fix the validation errors in the form.', 'Validation Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-      return;
-    }
-
-    const generalMessage = err.error?.message || 'An unexpected error occurred!';
-    this.toastr.error(generalMessage, `Error (${err.status})`, {
-      timeOut: 5000,
-      closeButton: true,
-      progressBar: true,
-      positionClass: 'toast-top-right',
-    });
-  }
-  }
+  
 
   

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../app.config';
-import { Model, PagedResult, ServiceResult, VehicleModel } from '../models/model';
+import { Model, PagedResult } from '../models/model';
 
 
 

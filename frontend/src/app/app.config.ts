@@ -11,7 +11,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({eventCoalescing: true}),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(),
     provideToastr({
       timeOut: 3000,
       positionClass: 'toast-bottom-right',

@@ -48,7 +48,20 @@
     </table>
 
     <div class="card-footer">
-      <span>Showing {{ makesStartItem() }} to {{ makesEndItem() }} of {{ totalMakesCount() }} makes</span>
+      <div class="footer-left">
+        <span>Showing {{ makesStartItem() }} to {{ makesEndItem() }} of {{ totalMakesCount() }} makes</span>
+
+        <label class="page-size">
+          <span>Items per page:</span>
+          <select
+            [value]="makesPageSize()"
+            (change)="PageSizeChange($any($event.target).value)">
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size" [selected]="size === makesPageSize()">{{ size }}</option>
+            }
+          </select>
+        </label>
+      </div>
 
       @if (makesTotalPages() > 1) {
         <div class="pagination">
@@ -59,7 +72,19 @@
             Previous
           </button>
 
-          <span>Page {{ makesPage() }} of {{ makesTotalPages() }}</span>
+          @for (item of makesPageNumbers(); track $index) {
+            @if (item === '...') {
+              <span class="ellipsis">...</span>
+            } @else {
+              <button
+                type="button"
+                class="page-num"
+                [class.active]="item === makesPage()"
+                (click)="goToMakesPage(item)">
+                {{ item }}
+              </button>
+            }
+          }
 
           <button
             type="button"

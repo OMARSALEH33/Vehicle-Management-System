@@ -29,8 +29,10 @@ export interface Contact {
 
 export interface Vehicle {
   id: number;
+  name: string;
   model: KeyValuePair;
   make: KeyValuePair;
+  code?: string;
   isRegistered: boolean;
   contact: Contact;
   lastUpdate: string;
@@ -74,3 +76,10 @@ export interface PagedResult<T>{
   totalPages: number;
 }
 
+export interface Slice {
+  id: number;
+  name: string;
+  models: number;
+  color: string;
+  path: string;
+}

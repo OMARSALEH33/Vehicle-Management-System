@@ -17,11 +17,9 @@ namespace Challenge_1_Build_APIS.Controllers
 
         // GET: 
         [HttpGet]
-        public async Task<ActionResult<ServiceResult<PagedResult<VehicleResource>>>> GetVehicles(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 5)
+        public async Task<ActionResult<PagedResult<VehicleResource>>> GetVehicles([FromQuery] int page = 1, [FromQuery] int pageSize = 5, [FromQuery] string? keyword = null)
         {
-            return Ok(await vehicleService.GetAllAsync(page, pageSize));
+            return Ok(await vehicleService.GetAllAsync(page, pageSize, keyword));
         }
 
         // GET{id}

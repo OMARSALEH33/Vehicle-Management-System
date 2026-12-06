@@ -24,7 +24,7 @@ namespace Challenge_1_Build_APIS.Services
             page = page < 1 ? 1 : page;
             pageSize = pageSize < 1 ? 5 : Math.Min(pageSize, 100);
 
-            var query = context.Models.AsNoTracking().AsQueryable();
+            var query = context.Models.AsNoTracking();
 
             if (makeId.HasValue)    
                 query = query.Where(m => m.MakeId == makeId.Value);
@@ -65,13 +65,23 @@ namespace Challenge_1_Build_APIS.Services
                 return ServiceResult<ModelResource>.Conflict(nameof(modelResource.MakeId), "Invalid MakeId.");
             }
 
-            if (await context.Models.AnyAsync(m => m.Name == modelResource.Name))
-            {
-                return ServiceResult<ModelResource>.Conflict(nameof(modelResource.Name), "This model name already exists.");
+            var nameAlready = modelResource.Name.Trim();
+            var modelAnother = modelResource.MakeId;
 
+            var nameModel = await context.Models
+                .FirstOrDefaultAsync(m => m.Name == nameAlready);
+
+            if (nameModel is not null)
+            {
+                var message = nameModel.MakeId == modelAnother
+                    ? "This model is already used for this make"
+                    : "This model is already used for on another make.";
+
+                return ServiceResult<ModelResource>.Conflict(nameof(modelResource.Name), message);
             }
 
             var model = mapper.Map<Model>(modelResource);
+            model.Name = nameAlready;
 
             context.Models.Add(model);
             await context.SaveChangesAsync();
@@ -88,7 +98,7 @@ namespace Challenge_1_Build_APIS.Services
 
             if (await context.Models.AnyAsync(m => m.Name == modelResource.Name && m.Id != id))
             {
-                return ServiceResult<ModelResource>.Conflict(nameof(modelResource.Name), "This model name already exists.");
+                return ServiceResult<ModelResource>.Conflict(nameof(modelResource.Name), "This model name already on another make.");
             }
 
             mapper.Map(modelResource, model);
@@ -101,8 +111,13 @@ namespace Challenge_1_Build_APIS.Services
             var model = await context.Models.FindAsync(id);
 
             if (model is null)
+            {
                 return ServiceResult<ModelResource>.NotFound();
-
+            }
+            if (await context.Models.AnyAsync(m => m.Id == id))
+            {
+                return ServiceResult<ModelResource>.Conflict("Id", "Cannot delete a model that has vehicle.");
+            }
             context.Models.Remove(model);
             await context.SaveChangesAsync();
 

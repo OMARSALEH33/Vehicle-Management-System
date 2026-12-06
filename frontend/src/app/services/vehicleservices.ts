@@ -10,11 +10,16 @@ export class VehicleService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_URL}/vehicles`;
 
- getVehicles(page = 1, pageSize = 5): Observable<ServiceResult<PagedResult<Vehicle>>> {
-    const params = new HttpParams()
+ getVehicles(page = 1, pageSize = 5, keyword =''): Observable<ServiceResult<PagedResult<Vehicle>>> {
+    let params = new HttpParams()
       .set('page', page)
       .set('pageSize', pageSize);
 
+      const trimmed = keyword.trim();
+      if (trimmed){
+        params = params.set('keyword', trimmed);
+      }
+     
     return this.http.get<ServiceResult<PagedResult<Vehicle>>>(this.url, { params });
   }
 

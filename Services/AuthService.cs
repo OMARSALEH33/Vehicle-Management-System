@@ -1,12 +1,10 @@
 ﻿using AutoMapper;
 using Challenge_1_Build_APIS.Controllers.Resources;
 using Challenge_1_Build_APIS.Persistence;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace Challenge_1_Build_APIS.Services

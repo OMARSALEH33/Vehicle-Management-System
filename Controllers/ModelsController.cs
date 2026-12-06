@@ -24,7 +24,7 @@ namespace Challenge_1_Build_APIS.Controllers
 
         // 1) Get
         [HttpGet]
-        public async Task<ActionResult<ServiceResult<PagedResult<ModelResource>>>> GetModels([FromQuery] int? makeId, [FromQuery] int page = 1, [FromQuery] int pageSize = 5)
+        public async Task<ActionResult<PagedResult<ModelResource>>> GetModels([FromQuery] int? makeId, [FromQuery] int page = 1, [FromQuery] int pageSize = 5)
         {
 
             var result = await modelService.GetAllAsync(makeId, page, pageSize);

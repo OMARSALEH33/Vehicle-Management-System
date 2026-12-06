@@ -16,4 +16,4 @@ if (payload.role === 'Admin' || payload.role === 'SuperAdmin'){
 alert('You are not authorized to enter')
 router.navigate(['/'])
 return false;
-};
+};  

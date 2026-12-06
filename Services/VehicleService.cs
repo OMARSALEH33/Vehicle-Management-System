@@ -17,7 +17,7 @@ namespace Challenge_1_Build_APIS.Services
             this.mapper = mapper;
         }
 
-        public async Task<ServiceResult<PagedResult<VehicleResource>>> GetAllAsync(int page = 1, int pageSize = 5)
+        public async Task<ServiceResult<PagedResult<VehicleResource>>> GetAllAsync(int page = 1, int pageSize = 5, string? keyword = null)
         {
             page = page < 1 ? 1 : page;
             pageSize = pageSize < 1 ? 5 : Math.Min(pageSize, 100);
@@ -28,6 +28,16 @@ namespace Challenge_1_Build_APIS.Services
                 .Include(v => v.Features)
                     .ThenInclude(vf => vf.Feature)
                 .AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                var k = keyword.Trim().ToLower();
+                query = query.Where(v =>
+                    (v.Model != null && v.Model.Name.ToLower().Contains(k)) ||
+                    (v.Model != null && v.Model.Make != null && v.Model.Make.Name.ToLower().Contains(k)) ||
+                    v.Features.Any(vf => vf.Feature != null && vf.Feature.Name.ToLower().Contains(k))
+                );
+            }
 
             var totalCount = await query.CountAsync();
 
@@ -75,18 +85,7 @@ namespace Challenge_1_Build_APIS.Services
             }
 
             var make = await context.Makes
-                .SingleOrDefaultAsync(m => m.Name.ToLower() == makeName.ToLower());
-
-            if (!string.IsNullOrWhiteSpace(resource.Code))
-            {
-                var existingMakeWithCode = resource.Code.Trim();
-                    bool isCodeUsedByOthers = await context.Makes
-                    .AnyAsync(m => m.Code == existingMakeWithCode && m.Name.ToLower() != makeName.ToLower());
-                if (isCodeUsedByOthers)
-                {
-                    return ServiceResult<VehicleResource>.Conflict(nameof(resource.Code), "This code is already taken by another make. Try a different one!");
-                }
-            }
+                .SingleOrDefaultAsync(m => m.Name.ToLower() == makeName.ToLower());         
 
             if (make == null)
             {

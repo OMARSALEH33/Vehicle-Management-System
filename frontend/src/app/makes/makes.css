@@ -5,6 +5,7 @@
   font-weight: 500;
   text-decoration: none;
 }
+
 .container-final {
   display: flex;
   flex-direction: column;
@@ -12,6 +13,7 @@
   padding: 24px;
   margin-left: 5%;
 }
+
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -59,8 +61,10 @@ h2 {
 }
 
 table {
+  width: 100%;
   border-collapse: collapse;
 }
+
 th {
   width: 50%;
   padding: 15px 50px;
@@ -88,12 +92,6 @@ td {
   color: #6b7280;
 }
 
-.card-footer {
-  padding: 14px 20px;
-  font-size: 12px;
-  color: #6b7280;
-}
-
 .filter-row {
   display: flex;
   justify-content: space-between;
@@ -102,12 +100,15 @@ td {
   gap: 16px;
   border-bottom: 1px solid #f3f4f6;
   width: 100%;
+  box-sizing: border-box;
 }
+
 .side {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+
 button {
   font: inherit;
   cursor: pointer;
@@ -119,6 +120,7 @@ button {
 
 .search-container input {
   width: 100%;
+  box-sizing: border-box;
   padding: 10px 14px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -131,7 +133,6 @@ button {
 }
 
 .sort-select {
-  width: 100%;
   padding: 10px 14px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -145,9 +146,7 @@ button {
 .actions {
   display: flex;
   gap: 8px;
-
 }
-
 
 .btn-edit,
 .btn-delete {
@@ -156,6 +155,7 @@ button {
   font-size: 12px;
   font-weight: 600;
 }
+
 .btn-edit {
   border: none;
   background: #eff6ff;
@@ -168,14 +168,6 @@ button {
   color: #dc2626;
 }
 
-.muted {
-  color: #6b7280;
-}
-.card-footer {
-  padding: 14px 20px;
-  color: #6b7280;
-  font-size: 12px;
-}
 .btn-primary {
   padding: 14px;
   border: none;
@@ -188,6 +180,7 @@ button {
 .btn-primary:hover {
   background: #1d4ed8;
 }
+
 .btn-top-add {
   padding: 10px 25px;
   border: none;
@@ -201,33 +194,86 @@ button {
 .btn-top-add:hover {
   background: #1d4ed8;
 }
+
 aside.side {
   display: none;
 }
 
 .card-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #f3f4f6;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.footer-top-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
+}
+
+.footer-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.page-size select {
+  min-width: 64px;
+  height: 32px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page-size select:hover {
+  border-color: #9ca3af;
+}
+
+.page-size select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
 }
 
 .pagination {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
-.pagination span {
-  font-size: 13px;
+.pagination.single-page {
+  opacity: 0.7;
+}
+
+.pagination .ellipsis {
+  font-size: 12px;
   color: #6b7280;
   padding: 0 4px;
+  user-select: none;
 }
 
 .pagination button {
-  padding: 6px 12px;
-  font-size: 13px;
+  padding: 5px 10px;
+  font-size: 12px;
   font-weight: 500;
   color: #111827;
   background-color: #ffffff;
@@ -237,7 +283,20 @@ aside.side {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.pagination button:hover:not(:disabled) {
+.pagination button.page-num {
+  min-width: 30px;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+.pagination button.page-num.active {
+  background-color: #eff6ff;
+  border-color: #2563eb;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.pagination button:hover:not(:disabled):not(.active) {
   background-color: #f9fafb;
   border-color: #9ca3af;
 }
@@ -250,4 +309,25 @@ aside.side {
   opacity: 0.45;
   cursor: not-allowed;
   background-color: #f9fafb;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-search {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-search:hover {
+  background-color: #1d4ed8;
 }

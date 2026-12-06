@@ -67,14 +67,26 @@ namespace Challenge_1_Build_APIS.Services
         }
 
         //  Save
-        
+
         public async Task<ServiceResult<MakeResource>> CreateAsync(SaveMakeResource makeResource)
         {
-            if (await context.Makes.AnyAsync(m => m.Code == makeResource.Code)) 
-            { 
-                return ServiceResult<MakeResource>.Conflict(nameof(makeResource.Code), "This code is already used.");
+            var code = makeResource.Code.Trim();
+            var name = makeResource.Name.Trim();
+
+            var existingMake = await context.Makes.FirstOrDefaultAsync(m => m.Code == code);
+
+            if (existingMake is not null)
+            {
+                var message = string.Equals(existingMake.Name, name, StringComparison.OrdinalIgnoreCase)
+                    ? "This code is already used for this make"
+                    : "This code is already used another make.";
+
+                return ServiceResult<MakeResource>.Conflict(nameof(makeResource.Code), message);
             }
+
             var make = mapper.Map<Make>(makeResource);
+            make.Code = code;
+            make.Name = name;
 
             context.Makes.Add(make);
             await context.SaveChangesAsync();
@@ -83,7 +95,7 @@ namespace Challenge_1_Build_APIS.Services
         }
 
         //  Update
-        
+
         public async Task<ServiceResult<MakeResource>> UpdateAsync(int id, SaveMakeResource makeResource)
         {
             var make = await context.Makes.SingleOrDefaultAsync(m => m.Id == id);
@@ -96,7 +108,7 @@ namespace Challenge_1_Build_APIS.Services
 
             if (await context.Makes.AnyAsync(m => m.Code == makeResource.Code && m.Id != id))
             {
-                return ServiceResult<MakeResource>.Conflict(nameof(makeResource.Code), "This code is already used.");
+                return ServiceResult<MakeResource>.Conflict(nameof(makeResource.Code), "This code is already used on another make.");
             }
 
             mapper.Map(makeResource, make);

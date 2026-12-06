@@ -1,27 +1,25 @@
 import { Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
-import { FormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 import { ModelService } from '../services/modelservices';
-import { Model , Make} from '../models/model';
-import { ToastrService } from 'ngx-toastr';
-import { finalize } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { Model, Make } from '../models/model';
+import { NotificationService } from '../services/notifiservice';
 
 @Component({
   selector: 'app-add-model',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './add-model.html',
-  styleUrls: ['./add-model.css']
+  styleUrls: ['./add-model.css'],
 })
 export class AddModel implements OnInit {
-
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly modelService = inject(ModelService);
-  private readonly toastr = inject(ToastrService);
-  
+  private readonly notify = inject(NotificationService);
+
   model = input<Model | null>(null);
   makes = input<Make[]>([]);
 
@@ -68,58 +66,20 @@ export class AddModel implements OnInit {
     };
 
     const apiCall = currentModel
-      ? this.modelService.updateModel(currentModel.id, requestBody) 
-      : this.modelService.create(requestBody);      
+      ? this.modelService.updateModel(currentModel.id, requestBody)
+      : this.modelService.create(requestBody);
 
     this.saving.set(true);
 
     apiCall.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => {
         const action = currentModel ? 'updated' : 'created';
-        this.toastr.success(`Model ${action} successfully!`, 'Success', {
-          timeOut: 5000,
-          closeButton: true,
-          progressBar: true,
-          positionClass: 'toast-top-right',
-        });
+        this.notify.success(`Model ${action} successfully!`);
         this.saved.emit();
       },
-      error: (err: HttpErrorResponse) => this.handleError(err),
-    });
-  }
-
-  private handleError(err: HttpErrorResponse) {
-    if (err.status === 0) {
-      this.toastr.error('Unable to connect to the server. Please check your network.', 'Connection Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-      return;
-    }
-
-    if (err.status === 400 && err.error?.errors) {
-      const errorMap: Record<string, string> = {};
-      for (const [key, messages] of Object.entries(err.error.errors as Record<string, string[]>)) {
-        errorMap[key] = messages[0];
-      }
-      this.serverErrors.set(errorMap);
-      this.toastr.error('Please fix the validation errors in the form.', 'Validation Error', {
-        timeOut: 5000,
-        closeButton: true,
-        progressBar: true,
-        positionClass: 'toast-top-right',
-      });
-      return;
-    }
-
-    const generalMessage = err.error?.message || 'An unexpected error occurred!';
-    this.toastr.error(generalMessage, `Error (${err.status})`, {
-      timeOut: 5000,
-      closeButton: true,
-      progressBar: true,
-      positionClass: 'toast-top-right',
+      error: (err: HttpErrorResponse) => {
+        this.notify.handleHttpError(err, (map) => this.serverErrors.set(map));
+      },
     });
   }
 }
