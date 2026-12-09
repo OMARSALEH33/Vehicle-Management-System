@@ -11,7 +11,9 @@ namespace Challenge_1_Build_APIS.Services
         Task<ServiceResult<VehicleResource>> CreateAsync(SaveVehicleResource vehicleResource);
 
         Task<ServiceResult<VehicleResource>> UpdateAsync(int id, SaveVehicleResource vehicleResource);
-         
+
+        Task<ServiceResult<VehicleResource>> UpdateLocationAsync(int id, UpdateVehicleResource vehicleResource);
+
         Task<ServiceResult<VehicleResource>> DeleteAsync(int id);
     }
 }

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/authservice';
 import { FormsModule } from '@angular/forms';
+import { NotificationService } from '../services/notifiservice';
 
 @Component({
   imports: [FormsModule],
@@ -10,8 +11,9 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './forgotpassword.html',
 })
 export class Forgotpassword {
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly notify = inject(NotificationService);
 
   email: string = '';
   error: string = '';
@@ -20,13 +22,17 @@ export class Forgotpassword {
     this.error = '';
 
     this.authService.forgotPassword(this.email).subscribe({
-      next: () => {
+      next: (res) => {
+        console.log('Password reset email sent successfully:', res);
         this.router.navigate(['/reset-password'], {
           queryParams: { email: this.email },
         });
+        this.notify.success('Password reset email sent successfully.', 'Success');
       },
-      error: () => {
+      error: (err) => {
+        console.error('Error sending password reset email:', err);
         this.error = 'Email not found or invalid request.';
+        this.notify.error('Email not found.', 'Error');
       },
     });
   }

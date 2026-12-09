@@ -37,8 +37,12 @@ export interface Vehicle {
   contact: Contact;
   lastUpdate: string;
   features: KeyValuePair[];
+  lastUpdateDate: Date;
+  latitude: number | null;
+  longitude: number | null;  
   
 }
+
 export interface ServiceResult<T> {
   status: number;
   data: T;

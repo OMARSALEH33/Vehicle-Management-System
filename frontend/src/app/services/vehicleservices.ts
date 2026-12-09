@@ -35,6 +35,14 @@ export class VehicleService {
     return this.http.put<Vehicle>(`${this.url}/${id}`, vehicle);
   }
 
+  updateLocation(
+    id: number,
+    location: { latitude: number; longitude: number }
+  ): Observable<Vehicle> {
+    return this.http.patch<Vehicle>(`${this.url}/${id}/location`, location);
+  }
+  
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }

@@ -32,7 +32,6 @@ namespace Challenge_1_Build_APIS.Migrations
 
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
-                            
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -154,6 +153,12 @@ namespace Challenge_1_Build_APIS.Migrations
 
                     b.Property<DateTime>("LastUpdate")
                         .HasColumnType("datetime2");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<int>("ModelId")
                         .HasColumnType("int");

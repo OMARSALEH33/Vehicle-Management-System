@@ -31,7 +31,7 @@ namespace Challenge_1_Build_APIS.Controllers
             var result = await authService.ForgotPasswordAsync(resource);
 
             if (!result.IsSuccess)
-                return NotFound(new { message = "User not found or invalid email." });
+                return NotFound(new { message = " invalid email." });
 
             return Ok(new { message = "Password reset link generated.", resetLink = result.Data });
         }

@@ -20,6 +20,7 @@
             <th>Phone</th>
             <th>Email</th>
             <th>Actions</th>
+            <th>Location</th>
           </tr>
         </thead>
         <tbody>
@@ -43,10 +44,21 @@
                   <button class="btn-delete" type="button" (click)="remove(v)">Delete</button>
                 </div>
               </td>
+              <td>
+                <div class="location-cell">
+                  <button
+                    class="btn-eye"
+                    type="button"
+                    (click)="openMap(v)"
+                    [title]="authService.isAdmin() ? 'View / Edit Location' : 'View Location'">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="7" class="empty">
+              <td colspan="8" class="empty">
                 {{ loading() ? 'Loading...' : 'No vehicles found' }}
               </td>
             </tr>
@@ -132,4 +144,10 @@
     [vehicle]="editing()"
     (saved)="onSaved()"
     (closed)="closeDrawer()" />
+}
+@if (mapOpen() && selectedVehicleForMap(); as targetVehicle) {
+  <app-vehicle-location
+    [vehicle]="targetVehicle"
+    (saved)="onLocationSaved($event)"
+    (closed)="closeMap()" />
 }

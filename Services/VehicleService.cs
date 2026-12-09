@@ -213,6 +213,33 @@ namespace Challenge_1_Build_APIS.Services
             return await GetByIdAsync(vehicle.Id);
         }
 
+        public async Task<ServiceResult<VehicleResource>> UpdateLocationAsync(int id, UpdateVehicleResource vehicleResource)
+        {
+            var vehicle = await context.Vehicles.SingleOrDefaultAsync(v => v.Id == id);    
+
+            if (vehicle is null)
+            {
+                return ServiceResult<VehicleResource>.NotFound();
+            }
+
+            if (vehicleResource.Latitude is < -90 or > 90)
+                return ServiceResult<VehicleResource>.Conflict(
+                    nameof(vehicleResource.Latitude),
+                    "Latitude must be between -90 and 90.");
+
+            if (vehicleResource.Longitude is < -180 or > 180)
+                return ServiceResult<VehicleResource>.Conflict(
+                    nameof(vehicleResource.Longitude),
+                    "Longitude must be between -180 and 180.");
+
+            vehicle.Latitude = vehicleResource.Latitude;
+            vehicle.Longitude = vehicleResource.Longitude;
+
+            await context.SaveChangesAsync();
+
+            return await GetByIdAsync(vehicle.Id);
+        }
+
         public async Task<ServiceResult<VehicleResource>> DeleteAsync(int id)
         {
             var vehicle = await context.Vehicles
@@ -230,5 +257,7 @@ namespace Challenge_1_Build_APIS.Services
 
             return ServiceResult<VehicleResource>.Ok(mapper.Map<VehicleResource>(vehicle));
         }
+
+        
     }
 }

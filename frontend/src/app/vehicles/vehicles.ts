@@ -7,12 +7,12 @@ import { VehicleForm } from '../vehicle-form/vehicle-form';
 import { AuthService } from '../services/authservice';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NotificationService } from '../services/notifiservice';
-
+import { VehicleLocation } from '../vehicle-location/vehicle-location';
 
 @Component({
   selector: 'app-vehicles',
   standalone: true,
-  imports: [CommonModule, FormsModule, VehicleForm],
+  imports: [CommonModule, FormsModule, VehicleForm, VehicleLocation],
   templateUrl: './vehicles.html',
   styleUrl: './vehicles.css',
 })
@@ -29,6 +29,9 @@ export class Vehicles implements OnInit {
 
   editing = signal<Vehicle | null>(null);
   drawerOpen = signal(false);
+
+  selectedVehicleForMap = signal<Vehicle | null>(null);
+  mapOpen = signal(false);
 
   page = signal(1);
   pageSize = signal(5);
@@ -147,6 +150,23 @@ export class Vehicles implements OnInit {
   onSaved() {
     this.drawerOpen.set(false);
     this.loadVehicles();
+  }
+
+  openMap(vehicle: Vehicle) {
+    this.selectedVehicleForMap.set(vehicle);
+    this.mapOpen.set(true);
+  }
+
+  closeMap() {
+    this.mapOpen.set(false);
+    this.selectedVehicleForMap.set(null);
+  }
+  onLocationSaved(updatedVehicle: Vehicle) {
+    this.vehicles.update((list) =>
+      list.map((item) => (item.id === updatedVehicle.id ? { ...item, ...updatedVehicle } : item))
+    );
+    this.selectedVehicleForMap.set(updatedVehicle);
+    this.closeMap();
   }
 
    remove(vehicle: Vehicle) {

@@ -28,6 +28,10 @@ namespace Challenge_1_Build_APIS.Core.Models
 
         public DateTime LastUpdate { get; set; }
 
+        public double? Latitude { get; set; }
+        
+        public double? Longitude { get; set; }
+
         public ICollection<VehicleFeature> Features { get; set; } = new HashSet<VehicleFeature>();
     }
 }

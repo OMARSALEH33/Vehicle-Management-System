@@ -55,10 +55,12 @@ export class NotificationService {
 
 const toastTitle =
   err.status === 409
-    err.status === 400 
-      err.error?.title && err.error.title !== rawMessage
-        err.error.title
-        err.statusText;
+    ? 'Conflict'
+    : err.status === 400
+      ? 'Validation Error'
+      : err.error?.title && err.error.title !== rawMessage
+        ? err.error.title
+        : err.statusText || 'Error';
 
 const toastMessage =
   rawMessage === toastTitle

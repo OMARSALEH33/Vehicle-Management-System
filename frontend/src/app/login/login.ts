@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/authservice';
+import { NotificationService } from '../services/notifiservice';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ export class Login {
 
   private readonly router = inject(Router);
   private readonly AuthService = inject(AuthService);
+  private readonly notify = inject(NotificationService);
 
   username = signal('');
   password = signal('');
@@ -38,11 +40,13 @@ export class Login {
       next: (res) => {
         console.log('Login Success',res);
         this.router.navigate(['/dashboard']);
+        this.notify.success('Login successful', 'Success');
 
       },
       error: (err) => {
         console.error(err);
         this.erroMessage.set('Username and password incorrect');
+        this.notify.error('Username and password incorrect', 'Login Failed');
       }
     });
   }

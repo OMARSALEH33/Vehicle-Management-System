@@ -68,6 +68,23 @@ namespace Challenge_1_Build_APIS.Controllers
 
             return Ok(result.Data);
         }
+        [HttpPatch("{id:int}/location")]
+        public async Task<ActionResult<VehicleResource>> PatchVehicleLocation(int id, [FromBody] UpdateVehicleResource resource)
+        {
+            var result = await vehicleService.UpdateLocationAsync(id, resource);
+
+            if (result.Status == ServiceStatus.NotFound)
+                return NotFound();
+
+            if (result.Status == ServiceStatus.Conflict)
+            {
+                ModelState.AddModelError(result.Field!, result.Error!);
+                return ValidationProblem(ModelState);
+            }
+
+            return Ok(result.Data);
+        }
+
 
         // DELETE:{id}
         [HttpDelete("{id:int}")]

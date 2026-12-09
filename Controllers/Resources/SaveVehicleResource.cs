@@ -22,5 +22,9 @@ namespace Challenge_1_Build_APIS.Controllers.Resources
         public ContactResource Contact { get; set; } = new ContactResource();
 
         public ICollection<int> Features { get; set; } = new Collection<int>();
+
+        public double? Latitude { get; set; }
+        
+        public double? Longitude { get; set; }
     }
 }
